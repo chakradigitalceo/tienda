@@ -370,6 +370,7 @@ h4 {
   background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(4px);
   z-index: 2050;
+  height: 100vh;
 }
 
 /* Autocomplete & Search Results */
@@ -404,6 +405,7 @@ h4 {
   .sidebar.open {
     left: 0;
     box-shadow: 20px 0 50px rgba(0, 0, 0, 0.5);
+    /* height: 100dvh; */
   }
 
   .sidebar-overlay.open {
@@ -563,5 +565,174 @@ h4 {
   .grid-cols-4,
   .grid-cols-3 {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Login Refined Styles */
+.login-container {
+  display: flex;
+  min-height: 100vh;
+  background: #000;
+  width: 100%;
+}
+
+.login-left {
+  flex: 1.1;
+  background: linear-gradient(135deg, #0a1f1a 0%, #052c22 40%, #084c3e 100%);
+  padding: 4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-left::before {
+  content: '';
+  position: absolute;
+  top: 20%;
+  left: -10%;
+  width: 60%;
+  height: 60%;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
+  filter: blur(80px);
+}
+
+.login-right {
+  flex: 0.9;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem;
+}
+
+.login-form-wrapper {
+  width: 100%;
+  max-width: 440px;
+}
+
+.social-btn {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.social-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.auth-input {
+  width: 100%;
+  background: #111 !important;
+  border: 1px solid #222 !important;
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  color: #fff !important;
+  outline: none !important;
+  transition: all 0.2s;
+  font-size: 0.95rem;
+}
+
+.auth-label {
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 500;
+}
+
+.or-divider {
+  position: relative;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 0.8rem;
+  width: 100%;
+}
+
+.or-divider::before,
+.or-divider::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 30%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.or-divider::before {
+  left: 0;
+}
+
+.or-divider::after {
+  right: 0;
+}
+
+.step-card {
+  padding: 2rem 1.5rem;
+  border-radius: 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.step-card.active {
+  background: #fff;
+  color: #000;
+}
+
+.step-card.pending {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+}
+
+.step-number {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.step-card.active .step-number {
+  background: #000;
+  color: #fff;
+}
+
+.step-card.pending .step-number {
+  background: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+@media (max-width: 900px) {
+  .login-container {
+    flex-direction: column;
+  }
+
+  .login-left {
+    display: none;
+  }
+
+  .login-right {
+    padding: 2rem;
   }
 }
