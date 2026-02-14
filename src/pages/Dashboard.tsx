@@ -1,0 +1,257 @@
+import { useChakra } from '../context/ChakraContext.tsx';
+import { motion } from 'framer-motion';
+import {
+    Plus,
+    TrendingUp,
+    ArrowUpRight,
+    Clock,
+    CheckCircle,
+    Smartphone,
+    MoreVertical,
+    DollarSign,
+    Users
+} from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+
+const Dashboard = () => {
+    const { user, activeOrder, sales } = useChakra();
+    const navigate = useNavigate();
+
+    const totalToday = sales
+        .filter(s => new Date(s.createdAt).toDateString() === new Date().toDateString())
+        .reduce((sum, s) => sum + s.totalAmount, 0);
+
+    const pendingOrders = sales.filter(s => s.status === 'pending');
+
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+        >
+            {/* Top Stats Grid */}
+            <div className="grid-cols-4" style={{ marginBottom: '2rem' }}>
+                <div className="premium-card">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+                        <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(34, 197, 94, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--success)' }}>
+                            <TrendingUp size={20} />
+                        </div>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--success)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            +12.5% <ArrowUpRight size={14} />
+                        </span>
+                    </div>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '4px' }}>Ventas de Hoy</p>
+                    <h3 style={{ fontSize: '1.5rem' }}>${totalToday.toLocaleString()}</h3>
+                </div>
+
+                <div className="premium-card">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+                        <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(250, 204, 21, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--warning)' }}>
+                            <Clock size={20} />
+                        </div>
+                    </div>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '4px' }}>Pendientes</p>
+                    <h3 style={{ fontSize: '1.5rem' }}>{pendingOrders.length}</h3>
+                </div>
+
+                <div className="premium-card">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+                        <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(61, 139, 255, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-blue)' }}>
+                            <DollarSign size={20} />
+                        </div>
+                    </div>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '4px' }}>Balance Total</p>
+                    <h3 style={{ fontSize: '1.5rem' }}>${(totalToday * 30).toLocaleString()}</h3>
+                </div>
+
+                <div className="premium-card">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+                        <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(168, 85, 247, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-purple)' }}>
+                            <Users size={20} />
+                        </div>
+                    </div>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '4px' }}>Clientes Activos</p>
+                    <h3 style={{ fontSize: '1.5rem' }}>42</h3>
+                </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '2rem' }}>
+                {/* Left Column: Active Order & History */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+
+                    {/* Active Order Card */}
+                    <div className="premium-card" style={{ padding: '2rem', border: '1px solid var(--border-subtle)', background: 'var(--bg-card)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+                            <div>
+                                <h3 style={{ fontSize: '1.4rem' }}>Ventas Actuales</h3>
+                                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Seguimiento en tiempo real</p>
+                            </div>
+                            <Link to="/new-sale" className="btn-premium">
+                                <Plus size={20} /> Nueva Venta
+                            </Link>
+                        </div>
+
+                        {activeOrder ? (
+                            <motion.div
+                                layoutId={activeOrder.id}
+                                onClick={() => navigate(`/order/${activeOrder.id}`)}
+                                style={{
+                                    background: 'var(--bg-darkest)',
+                                    borderRadius: '20px',
+                                    padding: '1.5rem',
+                                    border: '1px solid var(--border-subtle)',
+                                    cursor: 'pointer',
+                                    position: 'relative',
+                                    overflow: 'hidden'
+                                }}
+                            >
+                                <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '4px', background: 'var(--accent-blue)' }} />
+
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
+                                    <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+                                        <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--bg-card-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                            <Smartphone size={24} color="var(--accent-blue)" />
+                                        </div>
+                                        <div>
+                                            <h4 style={{ fontSize: '1.1rem' }}>{activeOrder.farmerName}</h4>
+                                            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Mesa/ID: {activeOrder.farmerId}</p>
+                                        </div>
+                                    </div>
+                                    <div style={{ textAlign: 'right' }}>
+                                        <h3 style={{ color: 'var(--accent-blue)' }}>${activeOrder.totalAmount.toFixed(2)}</h3>
+                                        <p style={{ fontSize: '0.8rem', color: 'var(--warning)', display: 'flex', alignItems: 'center', gap: '4px', justifyContent: 'flex-end' }}>
+                                            <Clock size={14} /> Esperando Pago
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
+                                    {activeOrder.items.slice(0, 3).map((item, i) => (
+                                        <div key={i} style={{ background: 'var(--bg-card)', padding: '12px', borderRadius: '12px', border: '1px solid var(--border-subtle)' }}>
+                                            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '4px' }}>{item.name}</p>
+                                            <p style={{ fontSize: '0.9rem', fontWeight: 600 }}>{item.quantity} {item.quantity === 1 ? 'unidad' : 'unidades'}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </motion.div>
+                        ) : (
+                            <div style={{ textAlign: 'center', padding: '4rem 0', background: 'var(--bg-darkest)', borderRadius: '20px', border: '1px dashed var(--border-subtle)' }}>
+                                <Smartphone size={40} style={{ color: 'var(--text-dim)', marginBottom: '1rem' }} />
+                                <p style={{ color: 'var(--text-muted)' }}>No hay pedidos activos vinculados</p>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Recent Activities Table (Matching User Image table style) */}
+                    <div className="premium-card">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                            <h3 style={{ fontSize: '1.2rem' }}>Transacciones Recientes</h3>
+                            <Link to="/history" style={{ fontSize: '0.85rem', color: 'var(--accent-blue)', textDecoration: 'none' }}>Ver todo</Link>
+                        </div>
+
+                        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                            <thead>
+                                <tr style={{ textAlign: 'left', color: 'var(--text-dim)', fontSize: '0.8rem' }}>
+                                    <th style={{ padding: '12px 0', fontWeight: 500 }}>CLIENTE</th>
+                                    <th style={{ padding: '12px 0', fontWeight: 500 }}>FECHA</th>
+                                    <th style={{ padding: '12px 0', fontWeight: 500 }}>MONTO</th>
+                                    <th style={{ padding: '12px 0', fontWeight: 500 }}>ESTADO</th>
+                                    <th style={{ padding: '12px 0', fontWeight: 500 }}></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {sales.slice(0, 5).map((sale) => (
+                                    <tr key={sale.id} style={{ borderTop: '1px solid var(--border-subtle)' }}>
+                                        <td style={{ padding: '16px 0' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                                <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--bg-card-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem' }}>
+                                                    {sale.farmerName.charAt(0)}
+                                                </div>
+                                                <span style={{ fontWeight: 500, fontSize: '0.9rem' }}>{sale.farmerName}</span>
+                                            </div>
+                                        </td>
+                                        <td style={{ padding: '16px 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                                            {new Date(sale.createdAt).toLocaleDateString()}
+                                        </td>
+                                        <td style={{ padding: '16px 0', fontWeight: 600, fontSize: '0.9rem' }}>
+                                            ${sale.totalAmount.toFixed(2)}
+                                        </td>
+                                        <td style={{ padding: '16px 0' }}>
+                                            <span style={{
+                                                fontSize: '0.75rem',
+                                                padding: '4px 8px',
+                                                borderRadius: '6px',
+                                                background: sale.status === 'paid' ? 'rgba(34, 197, 94, 0.1)' : 'rgba(250, 204, 21, 0.1)',
+                                                color: sale.status === 'paid' ? 'var(--success)' : 'var(--warning)',
+                                                fontWeight: 600
+                                            }}>
+                                                {sale.status === 'paid' ? 'Pagado' : 'Pendiente'}
+                                            </span>
+                                        </td>
+                                        <td style={{ padding: '16px 0', textAlign: 'right' }}>
+                                            <button style={{ color: 'var(--text-dim)' }}><MoreVertical size={16} /></button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {/* Right Column: Mini Stats & Quick Actions */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+
+                    <div className="premium-card" style={{ background: 'var(--bg-darkest)', border: '1px solid var(--accent-blue)', position: 'relative', overflow: 'hidden' }}>
+                        <div style={{ position: 'absolute', top: '-50px', right: '-50px', width: '150px', height: '150px', background: 'var(--accent-blue)', filter: 'blur(80px)', opacity: 0.15 }}></div>
+
+                        <h3 style={{ fontSize: '1.2rem', marginBottom: '1.5rem' }}>AI Insights</h3>
+                        <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
+                            Tus ventas han aumentado un <span style={{ color: 'var(--success)' }}>15%</span> respecto a la semana pasada.
+                        </p>
+                        <div style={{ height: '100px', width: '100%', background: 'rgba(61, 139, 255, 0.05)', borderRadius: '12px', border: '1px solid rgba(61, 139, 255, 0.2)', display: 'flex', alignItems: 'flex-end', padding: '10px', gap: '4px' }}>
+                            {[40, 60, 45, 70, 85, 65, 90].map((h, i) => (
+                                <motion.div
+                                    key={i}
+                                    initial={{ height: 0 }}
+                                    animate={{ height: `${h}%` }}
+                                    transition={{ delay: i * 0.1 }}
+                                    style={{ flex: 1, background: 'var(--accent-blue)', borderRadius: '4px 4px 0 0', opacity: i === 6 ? 1 : 0.4 }}
+                                />
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="premium-card">
+                        <h3 style={{ fontSize: '1.1rem', marginBottom: '1.5rem' }}>Accesos Rápidos</h3>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            <button className="btn-ghost" style={{ justifyContent: 'flex-start', display: 'flex', alignItems: 'center', gap: '12px', width: '100%', padding: '12px' }}>
+                                <Smartphone size={18} /> Vincular nuevo dispositivo
+                            </button>
+                            <button className="btn-ghost" style={{ justifyContent: 'flex-start', display: 'flex', alignItems: 'center', gap: '12px', width: '100%', padding: '12px' }}>
+                                <TrendingUp size={18} /> Reporte de cierre mensual
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Premium Upsell Card (Looking like the image) */}
+                    <div className="premium-card" style={{ background: 'linear-gradient(135deg, #1e1e1e 0%, #121212 100%)', border: '1px solid rgba(255, 255, 255, 0.05)', color: 'white' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '1rem' }}>
+                            <div style={{ width: '32px', height: '32px', background: '#ffd700', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'black' }}>
+                                ⚡
+                            </div>
+                            <span style={{ fontWeight: 700, color: 'white' }}>Chakra Pro</span>
+                        </div>
+                        <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.6)', marginBottom: '1.5rem' }}>
+                            Desbloquea análisis avanzados y predicción de ventas con IA.
+                        </p>
+                        <button className="btn-premium" style={{ width: '100%', background: 'white', color: 'black' }}>
+                            Get Pro - 40% OFF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </motion.div>
+    );
+};
+
+export default Dashboard;
