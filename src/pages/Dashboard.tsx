@@ -22,7 +22,8 @@ const Dashboard = () => {
         .filter(s => new Date(s.createdAt).toDateString() === new Date().toDateString())
         .reduce((sum, s) => sum + s.totalAmount, 0);
 
-    const pendingOrders = sales.filter(s => s.status === 'pending');
+    const pendingOrders = sales.filter(s => s.status === 'pending' || s.status === 'confirmed');
+    const totalSalesVolume = sales.reduce((sum, s) => s.status === 'paid' ? sum + s.totalAmount : sum, 0);
 
     return (
         <motion.div
@@ -62,7 +63,7 @@ const Dashboard = () => {
                         </div>
                     </div>
                     <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '2px' }}>Total</p>
-                    <h3 style={{ fontSize: '1.25rem' }}>${(totalToday * 30).toLocaleString()}</h3>
+                    <h3 style={{ fontSize: '1.25rem' }}>${totalSalesVolume.toLocaleString()}</h3>
                 </div>
 
                 <div className="premium-card">
@@ -84,8 +85,8 @@ const Dashboard = () => {
                     <div className="premium-card" style={{ padding: '1.5rem', border: '1px solid var(--border-subtle)', background: 'var(--bg-card)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', gap: '1rem' }}>
                             <div>
-                                <h3 style={{ fontSize: '1.4rem' }}>Ventas Actuales</h3>
-                                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Seguimiento en tiempo real</p>
+                                <h3 style={{ fontSize: '1.4rem' }}>Coordinación de Pagos</h3>
+                                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Ventas pendientes de validación por agricultor</p>
                             </div>
                             <Link to="/new-sale" className="btn-premium">
                                 <Plus size={20} /> Nueva Venta
@@ -207,9 +208,9 @@ const Dashboard = () => {
                     <div className="premium-card" style={{ padding: '1.25rem', background: 'var(--bg-darkest)', border: '1px solid var(--accent-blue)', position: 'relative', overflow: 'hidden' }}>
                         <div style={{ position: 'absolute', top: '-50px', right: '-50px', width: '150px', height: '150px', background: 'var(--accent-blue)', filter: 'blur(80px)', opacity: 0.15 }}></div>
 
-                        <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>AI Insights</h3>
+                        <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>Riesgo & Scoring</h3>
                         <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
-                            Tus ventas han aumentado un <span style={{ color: 'var(--success)' }}>15%</span>.
+                            Conectando transacciones con salud de campaña. <span style={{ color: 'var(--accent-blue)' }}>Score Prom.: 850</span>.
                         </p>
                         <div style={{ height: '80px', width: '100%', background: 'rgba(61, 139, 255, 0.05)', borderRadius: '12px', border: '1px solid rgba(61, 139, 255, 0.2)', display: 'flex', alignItems: 'flex-end', padding: '8px', gap: '4px' }}>
                             {[40, 60, 45, 70, 85, 65, 90].map((h, i) => (

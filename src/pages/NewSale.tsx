@@ -87,7 +87,14 @@ const NewSale = () => {
             farmerId,
             items,
             totalAmount,
-            status: 'pending'
+            status: 'pending',
+            metadata: {
+                source: tab === 'manual' ? 'manual_entry' : 'ia_scan',
+                audit: {
+                    ip: '192.168.1.1', // Mock
+                    confirmedAt: new Date().toISOString()
+                }
+            }
         });
         navigate(`/order/${sale.id}`);
     };

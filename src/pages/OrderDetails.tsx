@@ -5,14 +5,13 @@ import { motion } from 'framer-motion';
 import {
     ChevronLeft,
     CheckCircle2,
-    Smartphone,
     Loader2,
-    Sparkles,
     ShieldCheck,
     History as HistoryIcon,
     Download,
     Share2,
-    Printer
+    Printer,
+    FileText
 } from 'lucide-react';
 import QRCode from 'react-qr-code';
 import confetti from 'canvas-confetti';
@@ -75,8 +74,9 @@ const OrderDetails = () => {
                     </div>
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
-                    <button className="btn-ghost" style={{ padding: '12px', borderRadius: '12px' }}><Share2 size={18} /></button>
-                    <button className="btn-ghost" style={{ padding: '12px', borderRadius: '12px' }}><Printer size={18} /></button>
+                    <button className="btn-ghost" style={{ padding: '12px', borderRadius: '12px' }} title="Compartir"><Share2 size={18} /></button>
+                    <button className="btn-ghost" style={{ padding: '12px', borderRadius: '12px' }} title="Centro de Reportes" onClick={() => navigate('/reports')}><FileText size={18} /></button>
+                    <button className="btn-ghost" style={{ padding: '12px', borderRadius: '12px' }} title="Imprimir" onClick={() => window.print()}><Printer size={18} /></button>
                 </div>
             </div>
 

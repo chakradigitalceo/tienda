@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, PlusCircle, History, User, Settings, LogOut, Sun, Moon } from 'lucide-react';
+import { LayoutDashboard, PlusCircle, History, User, Settings, LogOut, Sun, Moon, BarChart3 } from 'lucide-react';
 import { useChakra } from '../context/ChakraContext.tsx';
 import { motion } from 'framer-motion';
 import logo from '../assets/logoxchakra.png';
@@ -11,7 +11,8 @@ const Sidebar = ({ isOpen, onClose }: { isOpen?: boolean, onClose?: () => void }
         { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
         { icon: PlusCircle, label: 'Nueva Venta', path: '/new-sale' },
         { icon: History, label: 'Historial', path: '/history' },
-        { icon: User, label: 'Pefil', path: '/profile' },
+        { icon: BarChart3, label: 'Reportes', path: '/reports' },
+        { icon: User, label: 'Perfil', path: '/profile' },
         { icon: Settings, label: 'Ajustes', path: '/settings' },
     ];
 

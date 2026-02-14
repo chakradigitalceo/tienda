@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 
-export type OrderStatus = 'draft' | 'pending' | 'paid' | 'canceled' | 'expired';
+export type OrderStatus = 'draft' | 'pending' | 'confirmed' | 'paid' | 'canceled' | 'expired';
 
 export interface SaleItem {
     id: string;
@@ -19,7 +19,25 @@ export interface Sale {
     status: OrderStatus;
     createdAt: string;
     storeId: string;
+    updatedAt?: string;
+    createdBy?: string;
+    metadata?: Record<string, any>; // For IA extraction or audit trails
 }
+
+export interface Settlement {
+    id: string;
+    period: string; // e.g., "Febrero 2026"
+    startDate: string;
+    endDate: string;
+    totalGross: number;
+    totalFee: number;
+    totalNet: number;
+    status: 'pending' | 'paid';
+    salesCount: number;
+    salesIds: string[];
+}
+
+const CHAKRA_FEE_PERCENT = 0.05; // 5% fee for mayorista coordination
 
 const PREDEFINED_PRODUCTS = [
     { "name": "Agrostemin 1L", "lastPrice": 155.00 },
@@ -86,6 +104,8 @@ interface ChakraContextType {
     inventory: { name: string; lastPrice: number }[];
     theme: 'dark' | 'light';
     setTheme: (theme: 'dark' | 'light') => void;
+    settlements: Settlement[];
+    generateSettlement: (month: string) => void;
 }
 
 const ChakraContext = createContext<ChakraContextType | undefined>(undefined);
@@ -105,6 +125,27 @@ export const ChakraProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return (localStorage.getItem('chakra_theme') as 'dark' | 'light') || 'dark';
     });
 
+    const [settlements, setSettlements] = useState<Settlement[]>(() => {
+        const saved = localStorage.getItem('chakra_settlements');
+        if (saved) return JSON.parse(saved);
+
+        // Mock some historical settlements
+        return [
+            {
+                id: 'set_001',
+                period: 'Enero 2026',
+                startDate: '2026-01-01',
+                endDate: '2026-01-31',
+                totalGross: 45200.50,
+                totalFee: 2260.02,
+                totalNet: 42940.48,
+                status: 'paid',
+                salesCount: 154,
+                salesIds: []
+            }
+        ];
+    });
+
     useEffect(() => {
         localStorage.setItem('chakra_user', JSON.stringify(user));
     }, [user]);
@@ -117,6 +158,10 @@ export const ChakraProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         localStorage.setItem('chakra_theme', theme);
         document.documentElement.setAttribute('data-theme', theme);
     }, [theme]);
+
+    useEffect(() => {
+        localStorage.setItem('chakra_settlements', JSON.stringify(settlements));
+    }, [settlements]);
 
     const login = (storeName: string) => {
         setUser({
@@ -167,8 +212,33 @@ export const ChakraProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return Array.from(combined).map(([name, lastPrice]) => ({ name, lastPrice }));
     }, [sales]);
 
+    const generateSettlement = (month: string) => {
+        // Logic to group sales by month and calculate totals
+        const paidSales = sales.filter(s => s.status === 'paid');
+        const gross = paidSales.reduce((sum, s) => sum + s.totalAmount, 0);
+        const fee = gross * CHAKRA_FEE_PERCENT;
+
+        const newSettlement: Settlement = {
+            id: `set_${Date.now()}`,
+            period: month,
+            startDate: new Date().toISOString(), // Simplified
+            endDate: new Date().toISOString(),
+            totalGross: gross,
+            totalFee: fee,
+            totalNet: gross - fee,
+            status: 'pending',
+            salesCount: paidSales.length,
+            salesIds: paidSales.map(s => s.id)
+        };
+
+        setSettlements(prev => [newSettlement, ...prev]);
+    };
+
     return (
-        <ChakraContext.Provider value={{ user, sales, login, logout, addSale, updateSaleStatus, activeOrder, inventory, theme, setTheme }}>
+        <ChakraContext.Provider value={{
+            user, sales, login, logout, addSale, updateSaleStatus,
+            activeOrder, inventory, theme, setTheme, settlements, generateSettlement
+        }}>
             {children}
         </ChakraContext.Provider>
     );

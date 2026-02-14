@@ -13,6 +13,7 @@ import History from './pages/History.tsx';
 import OrderDetails from './pages/OrderDetails.tsx';
 import Settings from './pages/Settings.tsx';
 import Register from './pages/Register.tsx';
+import Reports from './pages/Reports.tsx';
 import React from 'react';
 import Sidebar from './components/Sidebar.tsx';
 import Header from './components/Header.tsx';
@@ -62,6 +63,7 @@ const AppContent = () => {
             <Route path="/new-sale" element={<ProtectedRoute><NewSale /></ProtectedRoute>} />
             <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
             <Route path="/order/:id" element={<ProtectedRoute><OrderDetails /></ProtectedRoute>} />
+            <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
