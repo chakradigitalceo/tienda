@@ -95,7 +95,7 @@ const Settings = () => {
                 <p style={{ color: 'var(--text-muted)' }}>Gestiona tu cuenta, preferencias y configuraciones de la tienda.</p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)', gap: '2.5rem' }}>
+            <div className="page-split-layout">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
                     {sections.map((section, sIdx) => (
                         <div key={sIdx}>

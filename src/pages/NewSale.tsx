@@ -125,7 +125,7 @@ const NewSale = () => {
                 </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '2.5rem' }}>
+            <div className="page-split-layout">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
                     {/* Mode Toggle */}
                     <div style={{
@@ -178,7 +178,7 @@ const NewSale = () => {
                                     <h3 style={{ fontSize: '1.2rem', fontWeight: 600 }}>Información del Agricultor</h3>
                                 </div>
 
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                                <div className="grid-cols-2">
                                     <div>
                                         <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '8px' }}>Nombre Completo</label>
                                         <input
@@ -241,6 +241,7 @@ const NewSale = () => {
                                             <div style={{ position: 'relative' }}>
                                                 <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-dim)' }}>$</span>
                                                 <input
+                                                    min={0}
                                                     type="number"
                                                     placeholder="Precio"
                                                     value={item.price || ''}

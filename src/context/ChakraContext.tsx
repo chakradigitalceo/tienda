@@ -137,7 +137,13 @@ export const ChakraProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             createdAt: new Date().toISOString(),
             storeId: user?.id || 'store_123'
         };
-        setSales(prev => [newSale, ...prev]);
+
+        // When a new sale is created, any previous pending sale is canceled
+        setSales(prev => [
+            newSale,
+            ...prev.map(s => s.status === 'pending' ? { ...s, status: 'canceled' as OrderStatus } : s)
+        ]);
+
         return newSale;
     };
 
