@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useChakra } from '../context/ChakraContext.tsx';
+import { useToast } from '../context/ToastContext.tsx';
+
 import { motion } from 'framer-motion';
 import {
     ChevronLeft,
@@ -20,6 +22,8 @@ const OrderDetails = () => {
     const { id } = useParams();
     const { sales, updateSaleStatus, user } = useChakra();
     const navigate = useNavigate();
+    const { showToast } = useToast();
+
     const sale = sales.find(s => s.id === id);
 
     useEffect(() => {
@@ -37,6 +41,11 @@ const OrderDetails = () => {
 
     const handleSimulatePayment = () => {
         updateSaleStatus(sale.id, 'paid');
+        showToast({
+            type: 'success',
+            title: 'Pago Verificado',
+            message: `El pago de ${sale.farmerName} por $${sale.totalAmount.toFixed(2)} ha sido procesado.`
+        });
         confetti({
             particleCount: 150,
             spread: 70,

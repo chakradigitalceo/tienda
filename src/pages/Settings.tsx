@@ -10,9 +10,23 @@ import {
     Languages
 } from 'lucide-react';
 import { useChakra } from '../context/ChakraContext.tsx';
+import { useToast } from '../context/ToastContext.tsx';
+
 
 const Settings = () => {
     const { theme, setTheme, user } = useChakra();
+    const { showToast } = useToast();
+
+    const handleThemeToggle = () => {
+        const newTheme = theme === 'dark' ? 'light' : 'dark';
+        setTheme(newTheme);
+        showToast({
+            type: 'info',
+            title: 'Tema actualizado',
+            message: `Sistena cambiado a modo ${newTheme === 'dark' ? 'oscuro' : 'claro'}.`
+        });
+    };
+
 
     const sections = [
         {
@@ -22,7 +36,7 @@ const Settings = () => {
                     icon: theme === 'dark' ? Moon : Sun,
                     label: 'Tema visual',
                     description: `Actualmente en modo ${theme === 'dark' ? 'oscuro' : 'claro'}`,
-                    action: () => setTheme(theme === 'dark' ? 'light' : 'dark'),
+                    action: handleThemeToggle,
                     control: (
                         <div style={{
                             width: '50px',
@@ -33,7 +47,7 @@ const Settings = () => {
                             cursor: 'pointer',
                             transition: 'var(--transition)',
                             position: 'relative'
-                        }} onClick={(e) => { e.stopPropagation(); setTheme(theme === 'dark' ? 'light' : 'dark'); }}>
+                        }} onClick={(e) => { e.stopPropagation(); handleThemeToggle(); }}>
                             <motion.div
                                 animate={{ x: theme === 'dark' ? 24 : 0 }}
                                 style={{ width: '20px', height: '20px', background: 'white', borderRadius: '50%' }}

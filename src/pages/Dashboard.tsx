@@ -12,11 +12,14 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import useBreakpoint from '../hooks/useBreakpoint';
+import { useToast } from '../context/ToastContext.tsx';
+
 
 const Dashboard = () => {
     const { activeOrder, sales } = useChakra();
     const navigate = useNavigate();
     const { isMobile } = useBreakpoint();
+    const { showToast } = useToast();
 
     const totalToday = sales
         .filter(s => new Date(s.createdAt).toDateString() === new Date().toDateString())
@@ -177,7 +180,7 @@ const Dashboard = () => {
                                                 {new Date(sale.createdAt).toLocaleDateString()}
                                             </td>
                                             <td style={{ fontWeight: 700, color: 'var(--text-main)' }}>
-                                                ${sale.totalAmount.toFixed(2)}
+                                                ${sale.totalAmount?.toFixed(2)}
                                             </td>
                                             <td>
                                                 <span style={{
@@ -228,10 +231,18 @@ const Dashboard = () => {
                     <div className="premium-card" style={{ padding: '1.25rem' }}>
                         <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>Accesos Rápidos</h3>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                            <button className="btn-ghost" style={{ justifyContent: 'flex-start', display: 'flex', alignItems: 'center', gap: '12px', width: '100%', padding: '10px', fontSize: '0.85rem' }}>
+                            <button
+                                onClick={() => showToast({ type: 'info', title: 'Vinculación', message: 'Sigue las instrucciones en tu dispositivo móvil para vincularlo.' })}
+                                className="btn-ghost"
+                                style={{ justifyContent: 'flex-start', display: 'flex', alignItems: 'center', gap: '12px', width: '100%', padding: '10px', fontSize: '0.85rem' }}
+                            >
                                 <Smartphone size={16} /> Vincular dispositivo
                             </button>
-                            <button className="btn-ghost" style={{ justifyContent: 'flex-start', display: 'flex', alignItems: 'center', gap: '12px', width: '100%', padding: '10px', fontSize: '0.85rem' }}>
+                            <button
+                                onClick={() => showToast({ type: 'warning', title: 'Cierre Mensual', message: 'El cierre mensual estará disponible en los últimos 3 días del mes.' })}
+                                className="btn-ghost"
+                                style={{ justifyContent: 'flex-start', display: 'flex', alignItems: 'center', gap: '12px', width: '100%', padding: '10px', fontSize: '0.85rem' }}
+                            >
                                 <TrendingUp size={16} /> Cierre mensual
                             </button>
                         </div>

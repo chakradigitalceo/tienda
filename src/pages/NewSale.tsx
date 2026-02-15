@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { useChakra, type SaleItem } from '../context/ChakraContext.tsx';
+import { useToast } from '../context/ToastContext.tsx';
+import { processImageOCR } from '../services/ocrService.ts';
+
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -15,25 +18,51 @@ import {
     Tag,
     Info,
     Search,
-    X
+    X,
+    FileImage,
+    Clipboard,
+    Upload
 } from 'lucide-react';
+import { useRef, useEffect } from 'react';
 
 const NewSale = () => {
     const { addSale, inventory } = useChakra();
     const navigate = useNavigate();
+    const { showToast } = useToast();
+
     const [loading, setLoading] = useState(false);
     const [tab, setTab] = useState<'manual' | 'ia'>('manual');
+    const [selectedImage, setSelectedImage] = useState<string | null>(null);
+    const [dragActive, setDragActive] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const cameraInputRef = useRef<HTMLInputElement>(null);
 
     const [farmerName, setFarmerName] = useState('');
     const [farmerId, setFarmerId] = useState('');
     const [items, setItems] = useState<SaleItem[]>([
         { id: '1', name: '', quantity: 1, price: 0, total: 0 }
     ]);
+    const [ocrMetadata, setOcrMetadata] = useState<any>(null);
 
     // Search Modal States
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [activeIdx, setActiveIdx] = useState<number | null>(null);
+
+    const resetForm = () => {
+        setFarmerName('');
+        setFarmerId('');
+        setItems([{ id: '1', name: '', quantity: 1, price: 0, total: 0 }]);
+        setOcrMetadata(null);
+        setSelectedImage(null);
+    };
+
+    const handleTabChange = (newTab: 'manual' | 'ia') => {
+        if (newTab !== tab) {
+            resetForm();
+            setTab(newTab);
+        }
+    };
 
     const addItem = () => {
         const id = Date.now().toString();
@@ -79,7 +108,11 @@ const NewSale = () => {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!farmerName || !farmerId || items.some(i => !i.name || i.price <= 0)) {
-            alert('Por favor completa todos los campos correctamente');
+            showToast({
+                type: 'error',
+                title: 'Campos incompletos',
+                message: 'Por favor completa todos los campos correctamente'
+            });
             return;
         }
         const sale = addSale({
@@ -92,25 +125,148 @@ const NewSale = () => {
                 source: tab === 'manual' ? 'manual_entry' : 'ia_scan',
                 audit: {
                     ip: '192.168.1.1', // Mock
-                    confirmedAt: new Date().toISOString()
+                    confirmedAt: new Date().toISOString(),
+                    ocr: ocrMetadata
                 }
             }
         });
         navigate(`/order/${sale.id}`);
     };
 
-    const simulateIA = () => {
+    const uploadToServer = async (file: File) => {
+        // Mock function for future server implementation
+        console.log('Finalizing publication to Chakra Core...', file.name);
+        return new Promise(resolve => setTimeout(resolve, 1500));
+    };
+
+    const handleFile = async (file: File) => {
+        if (!file.type.startsWith('image/')) {
+            showToast({
+                type: 'warning',
+                title: 'Formato inválido',
+                message: 'Por favor sube un archivo de imagen válido'
+            });
+            return;
+        }
+
+        // Generate local preview
+        const reader = new FileReader();
+        reader.onload = (e) => setSelectedImage(e.target?.result as string);
+        reader.readAsDataURL(file);
+
         setLoading(true);
-        setTimeout(() => {
-            setFarmerName('Juan Pérez');
-            setFarmerId('12345678');
-            setItems([
-                { id: 'ia1', name: 'Fertilizante Urea N46', quantity: 10, price: 85.50, total: 855.00 },
-                { id: 'ia2', name: 'Herbicida Glifosato', quantity: 5, price: 42.00, total: 210.00 }
-            ]);
-            setLoading(false);
+        try {
+            await uploadToServer(file);
+            const extracted = await processImageOCR(file);
+
+            console.log({ extracted });
+
+
+            if (extracted.farmerName) setFarmerName(extracted.farmerName);
+            if (extracted.farmerId) setFarmerId(extracted.farmerId);
+
+            if (extracted.items.length > 0) {
+                setItems(extracted.items.map((item: any) => ({
+                    ...item,
+                    id: Math.random().toString(36).substr(2, 9)
+                })));
+            }
+
+            showToast({
+                type: 'success',
+                title: 'Escaneo Exitoso',
+                message: extracted.items.length > 0
+                    ? `Se han identificado ${extracted.items.length} productos.`
+                    : 'Se ha procesado la imagen, pero no se encontraron productos claros.'
+            });
+
+            // Save metadata for the final sale object
+            setOcrMetadata(extracted.metadata);
+
             setTab('manual');
-        }, 2000);
+        } catch (error) {
+            showToast({
+                type: 'error',
+                title: 'Error de OCR',
+                message: 'No pudimos procesar la imagen. Intenta con una foto más clara.'
+            });
+        } finally {
+            setLoading(false);
+            setSelectedImage(null);
+        }
+    };
+
+    const handleDrag = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.type === "dragenter" || e.type === "dragover") {
+            setDragActive(true);
+        } else if (e.type === "dragleave") {
+            setDragActive(false);
+        }
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setDragActive(false);
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleFile(e.dataTransfer.files[0]);
+        }
+    };
+
+    // Clipboard Paste Listener
+    useEffect(() => {
+        const handlePaste = (e: ClipboardEvent) => {
+            if (tab !== 'ia') return;
+            const items = e.clipboardData?.items;
+            if (items) {
+                for (let i = 0; i < items.length; i++) {
+                    if (items[i].type.indexOf("image") !== -1) {
+                        const file = items[i].getAsFile();
+                        if (file) handleFile(file);
+                    }
+                }
+            }
+        };
+
+        window.addEventListener('paste', handlePaste);
+        return () => window.removeEventListener('paste', handlePaste);
+    }, [tab]);
+
+    const handlePasteButtonClick = async () => {
+        try {
+            // Intentar leer el portapapeles (esto pedirá permiso al usuario la primera vez)
+            const permission = await navigator.permissions.query({
+                name: 'clipboard-read' as unknown as PermissionName
+            });
+
+            if (permission.state === "denied") {
+                throw new Error("Permiso denegado");
+            }
+
+            const items = await navigator.clipboard.read();
+            for (const item of items) {
+                for (const type of item.types) {
+                    if (type.startsWith('image/')) {
+                        const blob = await item.getType(type);
+                        const file = new File([blob], "pasted-image.png", { type });
+                        handleFile(file);
+                        return;
+                    }
+                }
+            }
+        } catch (err) {
+            showToast({
+                type: 'info',
+                title: 'Atajo disponible',
+                message: 'Usa Ctrl+V para pegar la imagen directamente.',
+                action: {
+                    label: 'Entendido',
+                    onClick: () => { }
+                }
+            });
+        }
     };
 
     return (
@@ -144,7 +300,7 @@ const NewSale = () => {
                         width: 'fit-content'
                     }}>
                         <button
-                            onClick={() => setTab('manual')}
+                            onClick={() => handleTabChange('manual')}
                             style={{
                                 padding: '10px 24px',
                                 borderRadius: '12px',
@@ -157,7 +313,7 @@ const NewSale = () => {
                             Registro Manual
                         </button>
                         <button
-                            onClick={() => setTab('ia')}
+                            onClick={() => handleTabChange('ia')}
                             style={{
                                 padding: '10px 24px',
                                 borderRadius: '12px',
@@ -272,25 +428,74 @@ const NewSale = () => {
                         </form>
                     ) : (
                         /* IA Section */
-                        <div className="premium-card" style={{ textAlign: 'center', padding: '4rem 2rem' }}>
+                        <div
+                            className={`premium-card ${dragActive ? 'drag-active' : ''}`}
+                            style={{
+                                textAlign: 'center',
+                                padding: '4rem 2rem',
+                                border: dragActive ? '2px dashed var(--accent-blue)' : '1px solid var(--border-subtle)',
+                                background: dragActive ? 'rgba(61, 139, 255, 0.05)' : 'var(--bg-card)',
+                                transition: 'all 0.3s ease'
+                            }}
+                            onDragEnter={handleDrag}
+                            onDragLeave={handleDrag}
+                            onDragOver={handleDrag}
+                            onDrop={handleDrop}
+                        >
+                            <input
+                                type="file"
+                                ref={fileInputRef}
+                                style={{ display: 'none' }}
+                                accept="image/*"
+                                onChange={(e) => e.target.files && handleFile(e.target.files[0])}
+                            />
+                            <input
+                                type="file"
+                                ref={cameraInputRef}
+                                style={{ display: 'none' }}
+                                accept="image/*"
+                                capture="environment"
+                                onChange={(e) => e.target.files && handleFile(e.target.files[0])}
+                            />
                             {loading ? (
-                                <div className="animate-in">
-                                    <Loader2 className="animate-spin" size={48} style={{ color: 'var(--accent-blue)', margin: '0 auto 2rem' }} />
-                                    <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Extrayendo información...</h3>
-                                    <p style={{ color: 'var(--text-muted)' }}>Nuestros modelos están procesando la imagen para identificar productos y precios.</p>
+                                <div className="animate-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                    {selectedImage && (
+                                        <div style={{ width: '160px', height: '160px', margin: '0 auto 2rem', borderRadius: '24px', overflow: 'hidden', border: '2px solid var(--accent-blue)', position: 'relative', boxShadow: '0 0 30px rgba(61, 139, 255, 0.2)' }}>
+                                            <img src={selectedImage} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.4 }} />
+                                            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                <Loader2 className="animate-spin" size={32} style={{ color: 'var(--accent-blue)' }} />
+                                            </div>
+                                        </div>
+                                    )}
+                                    {!selectedImage && <Loader2 className="animate-spin" size={48} style={{ color: 'var(--accent-blue)', marginBottom: '2rem' }} />}
+
+                                    <h3 style={{ fontSize: '1.8rem', marginBottom: '1rem', background: 'linear-gradient(90deg, var(--text-main), var(--accent-blue))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                                        Extrayendo información...
+                                    </h3>
+                                    <p style={{ color: 'var(--text-muted)', maxWidth: '400px' }}>
+                                        Nuestra IA está analizando cada detalle de tu comprobante para automatizar tu registro.
+                                    </p>
                                 </div>
                             ) : (
                                 <div className="animate-in">
-                                    <div style={{ width: '80px', height: '80px', borderRadius: '24px', background: 'rgba(61, 139, 255, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-blue)', margin: '0 auto 2rem' }}>
-                                        <Camera size={40} />
+                                    <div style={{ width: '80px', height: '80px', borderRadius: '24px', background: 'rgba(61, 139, 255, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-blue)', margin: '0 auto 1.5rem' }}>
+                                        <Upload size={40} />
                                     </div>
                                     <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Escanear Comprobante</h3>
-                                    <p style={{ color: 'var(--text-muted)', marginBottom: '2.5rem', maxWidth: '400px', margin: '0 auto 2.5rem' }}>
-                                        Sube una foto de tu boleta o factura física y la IA de Chakra completará los datos automáticamente.
+                                    <p style={{ color: 'var(--text-muted)', marginBottom: '2rem', maxWidth: '400px', margin: '0 auto 2rem' }}>
+                                        Arrastra tu boleta o selecciona un archivo para que la IA de Chakra complete los datos.
                                     </p>
-                                    <button onClick={simulateIA} className="btn-premium" style={{ width: '100%', maxWidth: '300px' }}>
-                                        Tomar / Subir Foto
-                                    </button>
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', width: '100%', maxWidth: '400px', margin: '0 auto' }}>
+                                        <button onClick={() => fileInputRef.current?.click()} className="btn-premium" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px' }}>
+                                            <FileImage size={18} /> Subir Archivo
+                                        </button>
+                                        <button onClick={() => cameraInputRef.current?.click()} className="btn-ghost" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px' }}>
+                                            <Camera size={18} /> Usar Cámara
+                                        </button>
+                                        <button onClick={handlePasteButtonClick} className="btn-ghost" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px', gridColumn: 'span 2', background: 'rgba(255,255,255,0.03)' }}>
+                                            <Clipboard size={18} /> Pegar desde Portapapeles (Ctrl+V)
+                                        </button>
+                                    </div>
                                 </div>
                             )}
                         </div>

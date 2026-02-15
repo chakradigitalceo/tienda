@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useChakra } from '../context/ChakraContext.tsx';
 import { useNavigate, Link } from 'react-router-dom';
+import { useToast } from '../context/ToastContext.tsx';
+
 import { motion } from 'framer-motion';
 import { Github, Chrome, EyeOff, Mail, Lock, ArrowRight } from 'lucide-react';
 import logo from '../assets/logoxchakra.png';
@@ -9,10 +11,17 @@ const Login = () => {
     const [storeName, setStoreName] = useState('agropecuariaelvalle@gmail.com');
     const { login } = useChakra();
     const navigate = useNavigate();
+    const { showToast } = useToast();
+
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         login(storeName);
+        showToast({
+            type: 'success',
+            title: 'Inicio de Sesión',
+            message: `Bienvenido de nuevo, ${storeName}`
+        });
         navigate('/');
     };
 

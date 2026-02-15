@@ -18,6 +18,8 @@ import React from 'react';
 import Sidebar from './components/Sidebar.tsx';
 import Header from './components/Header.tsx';
 import { Menu, X } from 'lucide-react';
+import { ToastProvider } from './context/ToastContext.tsx';
+
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user } = useChakra();
@@ -76,7 +78,9 @@ const AppContent = () => {
 function App() {
   return (
     <ChakraProvider>
-      <AppContent />
+      <ToastProvider>
+        <AppContent />
+      </ToastProvider>
     </ChakraProvider>
   );
 }

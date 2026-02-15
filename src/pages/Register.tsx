@@ -14,6 +14,8 @@ import {
     ShieldCheck
 } from 'lucide-react';
 import { useChakra } from '../context/ChakraContext';
+import { useToast } from '../context/ToastContext.tsx';
+
 import logo from '../assets/logoxchakra.png';
 
 const Register = () => {
@@ -38,6 +40,8 @@ const Register = () => {
 
     const navigate = useNavigate();
     const { login } = useChakra();
+    const { showToast } = useToast();
+
 
     const handleNext = () => setStep(s => s + 1);
     const handleBack = () => setStep(s => s - 1);
@@ -45,6 +49,11 @@ const Register = () => {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         login(formData.razonSocial || 'Mi Tienda');
+        showToast({
+            type: 'success',
+            title: 'Registro Completado',
+            message: 'Tu tienda ha sido registrada exitosamente. Bienvenido a Chakra.'
+        });
         navigate('/');
     };
 
